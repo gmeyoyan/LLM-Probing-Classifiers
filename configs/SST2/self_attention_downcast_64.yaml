@@ -1,0 +1,23 @@
+learning_rate: 0.0001
+layer_indices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]
+pooling_method: max 
+attention_type: qkv
+attn_head_num: 16
+downcast: 64 
+batch_size: 16
+num_epochs: 2
+optimizer_class: AdamW
+optimizer_kwargs:
+  weight_decay: 0.01
+scheduler:
+  class: CosineAnnealingLR
+  kwargs:
+    T_max: 10
+    eta_min: 0.00002
+use_class_weights: false
+classification_threshold: 0.2626
+
+
+
+
+

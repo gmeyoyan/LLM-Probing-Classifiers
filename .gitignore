@@ -1,0 +1,11 @@
+# Checkpoints (model weights)
+results/*/models/
+results/*/models/**
+
+# Saved hidden states (all datasets/models/splits)
+saved_hidden_states/
+saved_hidden_states/**
+
+# Ignore pycache and other common artifacts
+__pycache__/
+*.pyc
