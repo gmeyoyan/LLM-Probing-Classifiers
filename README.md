@@ -16,7 +16,7 @@ pip install -r requirements.txt
 
 ## Setup
 
-1. **Hugging Face Token**: Create `hf_token.txt` with your HF access token for model downloads.
+1. **Hugging Face Token**: Modify `hf_token.txt` with your HF access token for model downloads.
 
 ## Step 1: Extract Hidden States
 
