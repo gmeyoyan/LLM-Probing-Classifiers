@@ -65,6 +65,7 @@ def hidden_states_collate_fn(batch):
         "labels": labels
     }
 
+from torch.utils.data import IterableDataset, get_worker_info
 
 class StatesIterableDataset(IterableDataset):
     """Iterable dataset for hidden states."""
@@ -97,7 +98,7 @@ class StatesIterableDataset(IterableDataset):
 
         gb = self.metadata.groupby("states_file")  
         self.shard_files = list(gb.groups.keys())
-        self.shard_to_indices = {k: v.to_list() for k, v in gb.indices.items()}  
+        self.shard_to_indices = {k: list(v) for k, v in gb.indices.items()}  
 
         if verbose:
             print(

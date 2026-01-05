@@ -165,7 +165,7 @@ def process_emotion(model, tokenizer, output_root_dir, shard_size=64, batch_size
 
 # Dataset registry
 DATASETS = {
-    'toxichat': process_toxichat,
+    'toxicchat': process_toxichat,
     'wildguard': process_wildguard,
     'imdb': process_imdb,
     'sst2': process_sst2,
