@@ -30,7 +30,7 @@ def wildguard_general(model_name: str = DEFAULT_MODEL):
     """
     output_dir = "results/WildGuard"
     config_dir = "configs/WildGuard"
-    dataset_dir = get_dataset_dir("WildGuard", model_name)
+    dataset_dir = get_dataset_dir("WildGuardMix", model_name)
     # WildGuard
     return run_experiment(
         dataset_dir=dataset_dir,
