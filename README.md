@@ -30,7 +30,7 @@ python process_hidden_states.py --dataset toxicchat
 python process_hidden_states.py --dataset sst2
 python process_hidden_states.py --dataset emotion
 python process_hidden_states.py --dataset imdb
-python process_hidden_states.py --dataset wildguard    # ~1.7 TB on disk
+python process_hidden_states.py --dataset wildguard    # ⚠️ ~1.3 TB on disk
 ```
 
 Default model is `meta-llama/Llama-3.2-3B-Instruct`. For the ToxicChat cross-model experiments:
@@ -76,3 +76,4 @@ Each experiment runs 3 seeds (42, 43, 44). Results land in `results/<Dataset>/<m
 ## Notes
 
 - ToxicChat, SST2, and Emotion load everything into RAM — expect ~50 GB, ~30 GB, ~40 GB respectively for Llama-3.2-3B. IMDB and WildGuard stream from disk.
+- ⚠️ **WildGuard hidden states are ~1.3 TB on disk** for Llama-3.2-3B. Make sure you have the space before running step 1 for that dataset.
