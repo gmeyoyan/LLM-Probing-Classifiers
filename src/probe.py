@@ -2,7 +2,7 @@ from typing import List, Optional, Sequence
 
 import torch
 import torch.nn as nn
-from transformers import LlamaConfig
+from transformers import PretrainedConfig
 
 class ScoringAttentionGate(nn.Module):
     """
@@ -91,7 +91,7 @@ class LayerwiseAttentionProbe(nn.Module):
 
     def __init__(
         self,
-        base_cfg: LlamaConfig,
+        base_cfg: PretrainedConfig,
         num_classes: int,
         layer_indices: Optional[Sequence[int]] = None,
         attention_type: Optional[str] = None,

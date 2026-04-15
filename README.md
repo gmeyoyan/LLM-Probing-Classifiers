@@ -1,96 +1,78 @@
-# Layer-wise Attention Probes for LLMs
+# Layer-wise Attention Probes
 
-This repository contains code for training layer-wise attention probes on LLM hidden states for various classification tasks.
+Code for [*A BERTology View of LLM Orchestrations: Token- and Layer-Selective Probes for Efficient Single-Pass Classification*](https://arxiv.org/abs/2601.13288).
 
-## Overview
+We train lightweight attention-based probes on top of frozen LLM hidden states to do text classification in a single forward pass — no fine-tuning of the base model. Works across toxicity, sentiment, and emotion benchmarks.
 
-The system works in two stages:
-1. **Extract hidden states** from a base LLM on your datasets
-2. **Train lightweight probes** on the cached hidden states
+## How it works
 
-## Requirements
+Two stages:
+
+1. **Cache hidden states** — run the base LLM once over the dataset and save per-layer hidden states to disk.
+2. **Train probes** — fit a small probe (pooling / tanh scoring attention / multi-head self-attention) on the cached states. Much faster than training on live LLM activations, and you can sweep probe variants without re-running the LLM.
+
+## Setup
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Setup
+Paste your HuggingFace access token into `hf_token.txt` (needed to download gated models like Llama-3.2 and Gemma). You'll also need to accept each model's license on its HuggingFace page.
 
-1. **Hugging Face Token**: Modify `hf_token.txt` with your HF access token for model downloads.
 
-## Step 1: Extract Hidden States
+## Reproducing the paper
+You need a GPU with enough VRAM to run the base model in bf16 (A100-80GB is comfortable for 20B+ models; a 3B model fits on much less).
 
-Extract hidden states from the base LLM and save them to disk:
+**Step 1 — cache hidden states** (one-time, per model × dataset):
 
 ```bash
-python process_hidden_states.py --dataset <dataset_name>
-```
-
-**Available datasets:**
-- `sst2` - SST-2 sentiment classification
-- `toxicchat` - ToxicChat toxicity detection
-- `emotion` - Emotion classification (6 classes)
-- `imdb` - IMDB sentiment
-- `wildguard` - WildGuard harm detection ⚠️ **~1.7 TB output size**
-
-**Optional arguments:**
-- `--model` - Model name (default: `meta-llama/Llama-3.2-3B-Instruct`)
-- `--shard-size` - Samples per shard file
-- `--batch-size` - Processing batch size
-- `--max-length` - Max sequence length
-
-**Example:**
-```bash
+python process_hidden_states.py --dataset toxicchat
 python process_hidden_states.py --dataset sst2
-python process_hidden_states.py --dataset toxicchat --batch-size 8
+python process_hidden_states.py --dataset emotion
+python process_hidden_states.py --dataset imdb
+python process_hidden_states.py --dataset wildguard    # ~1.7 TB on disk
 ```
 
-Hidden states will be saved to `./saved_hidden_states/<dataset>/<model>/`.
-
-## Step 2: Run Experiments
-
-Train probes using the cached hidden states:
+Default model is `meta-llama/Llama-3.2-3B-Instruct`. For the ToxicChat cross-model experiments:
 
 ```bash
-python experiments.py <experiment_name>
+python process_hidden_states.py --dataset toxicchat --model openai/gpt-oss-20b
+python process_hidden_states.py --dataset toxicchat --model Qwen/Qwen3-30B-A3B-Instruct-2507
 ```
 
-**Available experiments:**
-- `sst2` - SST-2 classification
-- `sst2-downcast` - SST-2 downcast ablation study
-- `toxicchat` - ToxicChat classification
-- `toxicchat-downcast` - ToxicChat downcast ablation
-- `emotion` - Emotion classification
-- `imdb` - IMDB classification
-- `wildguard` - WildGuard classification
+**Step 2 — train probes:**
 
-**Optional arguments:**
-- `--model-name` - Must match the model used in Step 1
-
-**Examples:**
 ```bash
+python experiments.py toxicchat
 python experiments.py sst2
-python experiments.py toxicchat --model-name meta-llama/Llama-3.2-1B-Instruct
+python experiments.py emotion
+python experiments.py imdb
+python experiments.py wildguard
 ```
 
-Results are saved to `./results/<dataset>/` with:
-- Summary CSV with mean/std metrics across seeds
-- Trained model checkpoints (if `save_checkpoints=True`)
+For ToxicChat with non-default models pass `--model-name` (must match step 1):
 
-## Configuration
+```bash
+python experiments.py toxicchat --model-name openai/gpt-oss-20b
+python experiments.py toxicchat --model-name Qwen/Qwen3-30B-A3B-Instruct-2507
+```
 
-Probe architectures are defined in YAML files under `./configs/<dataset>/`:
-- `pooling.yaml` - Simple pooling baseline
-- `scoring_attention.yaml` - Tanh scoring attention
-- `self_attention.yaml` - Multi-head self-attention
-- `self_attention_downcast_*.yaml` - Downcast ablations
+Downcast ablations (Llama only):
 
-Edit these files to modify hyperparameters (learning rate, epochs, layer selection, etc.).
+```bash
+python experiments.py toxicchat-downcast
+python experiments.py sst2-downcast
+```
+
+Each experiment runs 3 seeds (42, 43, 44). Results land in `results/<Dataset>/<model_slug>/<variant>_summary.csv` with mean/std over seeds.
+
+## Layout
+
+- `configs/<Dataset>/<model_slug>/<variant>.yaml` — probe hyperparameters
+- `src/` — probe architectures, training loop, data loaders
+- `saved_hidden_states/<Dataset>/<model_slug>/` — cached activations (not in repo)
+- `results/<Dataset>/<model_slug>/` — per-experiment CSVs
 
 ## Notes
 
-- The system uses deterministic training for reproducibility
-- Each experiment runs with 3 random seeds (42, 43, 44)
-- WildGuard dataset processing generates ~1.7 TB of hidden states - ensure sufficient disk space
-- You can test the code is working first with smaller datasets (SST-2, Emotion)
-- ToxicChat, SST2 and Emotion are set up to be loaded on RAM. This will require at least 50GB free memory for ToxicChat, 40GB for Emotion, and 30GB for SST2. IMDB and Wildguard run as iterable datasets.
+- ToxicChat, SST2, and Emotion load everything into RAM — expect ~50 GB, ~30 GB, ~40 GB respectively for Llama-3.2-3B. IMDB and WildGuard stream from disk.

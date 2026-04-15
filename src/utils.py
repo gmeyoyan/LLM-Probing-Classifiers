@@ -6,7 +6,7 @@ import torch
 import yaml
 from torch.optim import SGD, AdamW
 from torch.optim.lr_scheduler import CosineAnnealingLR, StepLR
-from transformers import LlamaConfig
+from transformers import AutoConfig
 
 from .probe import LayerwiseAttentionProbe
 
@@ -72,7 +72,7 @@ def load_probe_from_config(
     with open(yaml_path, 'r') as f:
         params = yaml.safe_load(f)
 
-    base_cfg = LlamaConfig.from_pretrained(model_name)
+    base_cfg = AutoConfig.from_pretrained(model_name)
 
     probe_kwargs = {
         'base_cfg': base_cfg,

@@ -1,0 +1,14 @@
+learning_rate: 0.0003
+pooling_method: mean
+attention_type: null
+batch_size: 64
+num_epochs: 4
+optimizer_class: AdamW
+optimizer_kwargs:
+  weight_decay: 0.01
+scheduler:
+  class: CosineAnnealingLR
+  kwargs:
+    T_max: 10
+    eta_min: 0.000001
+classification_threshold: 0.5152

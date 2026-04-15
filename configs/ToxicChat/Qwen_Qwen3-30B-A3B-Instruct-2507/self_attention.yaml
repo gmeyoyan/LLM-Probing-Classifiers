@@ -1,0 +1,21 @@
+learning_rate: 0.0003
+pooling_method: mean
+attention_type: qkv
+attn_head_num: 4
+downcast: 32
+batch_size: 32
+num_epochs: 4
+optimizer_class: AdamW
+optimizer_kwargs:
+  weight_decay: 0 # 0.001 
+scheduler:
+  class: CosineAnnealingLR
+  kwargs:
+    T_max: 15
+    eta_min: 0.00001
+classification_threshold: 0.7
+
+
+
+
+

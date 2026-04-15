@@ -1,0 +1,15 @@
+learning_rate: 0.001
+pooling_method: mean
+attention_type: tanh
+batch_size: 16
+num_epochs: 4
+optimizer_class: AdamW
+optimizer_kwargs:
+  weight_decay: 0
+scheduler:
+  class: CosineAnnealingLR
+  kwargs:
+    T_max: 10
+    eta_min: 0.00005
+classification_threshold: 0.3626
+

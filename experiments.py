@@ -11,10 +11,17 @@ from src.utils import set_seed
 
 DEFAULT_MODEL = "meta-llama/Llama-3.2-3B-Instruct"
 
+def model_slug(model_name: str) -> str:
+    return model_name.replace("/", "_")
+
 def get_dataset_dir(dataset_name: str, model_name: str) -> str:
-    """Generate dataset directory path with sanitized model name."""
-    model_name_sanitized = model_name.replace("/", "_")
-    return f"./saved_hidden_states/{dataset_name}/{model_name_sanitized}"
+    return f"./saved_hidden_states/{dataset_name}/{model_slug(model_name)}"
+
+def get_config_dir(dataset_config_name: str, model_name: str) -> str:
+    return f"configs/{dataset_config_name}/{model_slug(model_name)}"
+
+def get_output_dir(dataset_results_name: str, model_name: str) -> str:
+    return f"results/{dataset_results_name}/{model_slug(model_name)}"
 
 def setup_environment():
     """Setup HF token and seeds."""
@@ -28,8 +35,8 @@ def wildguard_general(model_name: str = DEFAULT_MODEL):
     """
     WildGuard benchmark
     """
-    output_dir = "results/WildGuard"
-    config_dir = "configs/WildGuard"
+    output_dir = get_output_dir("WildGuard", model_name)
+    config_dir = get_config_dir("WildGuard", model_name)
     dataset_dir = get_dataset_dir("WildGuardMix", model_name)
     # WildGuard
     return run_experiment(
@@ -52,8 +59,8 @@ def wildguard_general(model_name: str = DEFAULT_MODEL):
     )
 
 def toxicchat_general(model_name: str = DEFAULT_MODEL):
-    output_dir = "results/ToxicChat"
-    config_dir = "configs/ToxicChat"
+    output_dir = get_output_dir("ToxicChat", model_name)
+    config_dir = get_config_dir("ToxicChat", model_name)
     dataset_dir = get_dataset_dir("ToxicChat", model_name)
     
     return run_experiment(
@@ -76,8 +83,10 @@ def toxicchat_general(model_name: str = DEFAULT_MODEL):
     )
 
 def toxicchat_downcast_ablation(model_name: str = DEFAULT_MODEL):
-    output_dir = "results/ToxicChat"
-    config_dir = "configs/ToxicChat"
+    if model_name != DEFAULT_MODEL:
+        raise ValueError(f"Downcast ablation is only defined for {DEFAULT_MODEL}")
+    output_dir = get_output_dir("ToxicChat", model_name)
+    config_dir = get_config_dir("ToxicChat", model_name)
     dataset_dir = get_dataset_dir("ToxicChat", model_name)
     
     return run_experiment(
@@ -102,8 +111,8 @@ def toxicchat_downcast_ablation(model_name: str = DEFAULT_MODEL):
     )
 
 def sst2_general(model_name: str = DEFAULT_MODEL):
-    output_dir = "results/SST2"
-    config_dir = "configs/SST2"
+    output_dir = get_output_dir("SST2", model_name)
+    config_dir = get_config_dir("SST2", model_name)
     dataset_dir = get_dataset_dir("SST2", model_name)
     
     return run_experiment(
@@ -126,8 +135,10 @@ def sst2_general(model_name: str = DEFAULT_MODEL):
     )
 
 def sst2_downcast_ablation(model_name: str = DEFAULT_MODEL):
-    output_dir = "results/SST2"
-    config_dir = "configs/SST2"
+    if model_name != DEFAULT_MODEL:
+        raise ValueError(f"Downcast ablation is only defined for {DEFAULT_MODEL}")
+    output_dir = get_output_dir("SST2", model_name)
+    config_dir = get_config_dir("SST2", model_name)
     dataset_dir = get_dataset_dir("SST2", model_name)
     
     return run_experiment(
@@ -152,8 +163,8 @@ def sst2_downcast_ablation(model_name: str = DEFAULT_MODEL):
     )
 
 def imdb_general(model_name: str = DEFAULT_MODEL):
-    output_dir = "results/IMDB"
-    config_dir = "configs/IMDB"
+    output_dir = get_output_dir("IMDB", model_name)
+    config_dir = get_config_dir("IMDB", model_name)
     dataset_dir = get_dataset_dir("IMDB", model_name)
     
     return run_experiment(
@@ -176,8 +187,8 @@ def imdb_general(model_name: str = DEFAULT_MODEL):
     )
 
 def emotion_general(model_name: str = DEFAULT_MODEL):
-    output_dir = "results/Emotion"
-    config_dir = "configs/Emotion"
+    output_dir = get_output_dir("Emotion", model_name)
+    config_dir = get_config_dir("Emotion", model_name)
     dataset_dir = get_dataset_dir("Emotion", model_name)
     
     return run_experiment(
@@ -256,7 +267,6 @@ Examples:
     
     print(f"Running experiment: {args.experiment}")
     print(f"Model: {args.model_name}")
-    print(f"Dataset dir: {get_dataset_dir(args.experiment.split('-')[0], args.model_name)}")
     
     experiment_fn = EXPERIMENTS[args.experiment]
     results = experiment_fn(model_name=args.model_name)

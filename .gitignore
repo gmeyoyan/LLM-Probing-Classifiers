@@ -1,11 +1,26 @@
-# Checkpoints (model weights)
-results/*/models/
-results/*/models/**
+# Claude assistant artifacts
+.claude/
+CLAUDE.md
 
-# Saved hidden states (all datasets/models/splits)
+# HF credentials
+hf_token
+hf_token.txt
+
+# Experiment outputs (users rerun locally)
+results/
+
+# Local cache (huge)
 saved_hidden_states/
-saved_hidden_states/**
+local_output/
 
-# Ignore pycache and other common artifacts
+# Python
 __pycache__/
 *.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -16,7 +16,7 @@ from sklearn.metrics import (
     recall_score,
     roc_auc_score,
 )
-from transformers import LlamaConfig
+from transformers import AutoConfig
 
 from .hidden_states_loader import load_split_metadata, load_states_data
 from .probe import LayerwiseAttentionProbe
@@ -193,7 +193,7 @@ class ProbeTrainingModule(pl.LightningModule):
 
 def build_probe(model_name: str, num_classes: int, params: dict):
     """Construct probe from params dict."""
-    base_cfg = LlamaConfig.from_pretrained(model_name)
+    base_cfg = AutoConfig.from_pretrained(model_name)
     
     kwargs = {
         "base_cfg": base_cfg,
